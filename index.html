@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Gaddam Arun Kumar Reddy — SAP ABAP Developer</title>
+<meta name="description" content="SAP ABAP Developer with 5 years of experience. ABAP, RAP, CDS, ABAP on HANA, SAP BTP and SAP Public Cloud." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* =================================================================
+   DESIGN TOKENS
+   ================================================================= */
+:root{
+  --bg-deep:   #06182B;
+  --sky:       #56C6FF;
+  --sky-light: #9BDCFF;
+  --sky-glow:  #00B4FF;
+  --text:      #EAF5FF;
+  --muted:     #8FB3CE;
+  --line:      rgba(86,198,255,0.16);
+  --card:      rgba(18, 46, 74, 0.55);
+  --card-brd:  rgba(120, 200, 255, 0.14);
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body:    "Inter", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", monospace;
+
+  --maxw: 1180px;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  font-family:var(--font-body);
+  background:var(--bg-deep);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+a{ color:inherit; text-decoration:none; }
+::selection{ background:var(--sky-glow); color:#031018; }
+
+#bg-canvas{ position:fixed; inset:0; z-index:0; display:block; }
+.stage-overlay{
+  position:fixed; inset:0; z-index:1; pointer-events:none;
+  background:
+    radial-gradient(1200px 600px at 75% -10%, rgba(0,180,255,0.16), transparent 60%),
+    radial-gradient(900px 500px at 0% 100%, rgba(86,198,255,0.10), transparent 55%),
+    linear-gradient(180deg, rgba(6,24,43,0.10) 0%, rgba(6,24,43,0.50) 55%, var(--bg-deep) 100%);
+}
+main, header, footer{ position:relative; z-index:2; }
+.wrap{ max-width:var(--maxw); margin-inline:auto; padding-inline:24px; }
+
+.eyebrow{
+  font-family:var(--font-mono); font-size:0.76rem;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--sky);
+  display:inline-flex; align-items:center; gap:10px;
+}
+.eyebrow::before{ content:""; width:26px; height:1px; background:var(--sky); opacity:.7; }
+
+/* =================================================================
+   NAVBAR
+   ================================================================= */
+header{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  transition:background .3s ease, backdrop-filter .3s ease, border-color .3s ease;
+  border-bottom:1px solid transparent;
+}
+header.scrolled{
+  background:rgba(6,24,43,0.72); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.nav{ display:flex; align-items:center; justify-content:space-between; height:72px; }
+.brand{ font-family:var(--font-display); font-weight:700; font-size:1.05rem;
+  display:flex; align-items:center; gap:10px; }
+.brand .dot{ width:11px; height:11px; border-radius:3px; background:var(--sky); box-shadow:0 0 14px var(--sky-glow); }
+.nav-links{ display:flex; gap:32px; align-items:center; }
+.nav-links a{ font-size:.92rem; color:var(--muted); font-weight:500; position:relative; transition:color .2s ease; }
+.nav-links a::after{ content:""; position:absolute; left:0; bottom:-6px; height:2px; width:0; background:var(--sky); transition:width .25s ease; }
+.nav-links a:hover{ color:var(--text); }
+.nav-links a:hover::after{ width:100%; }
+.nav-cta{
+  font-family:var(--font-mono); font-size:.8rem; letter-spacing:.05em;
+  border:1px solid var(--sky); color:var(--sky);
+  padding:9px 16px; border-radius:8px; transition:all .2s ease;
+}
+.nav-cta::after{ display:none; }
+.nav-cta:hover{ background:var(--sky); color:#03121f; box-shadow:0 0 22px rgba(0,180,255,.4); }
+.menu-btn{ display:none; background:none; border:0; color:var(--text); cursor:pointer; }
+.menu-btn svg{ width:26px; height:26px; }
+
+/* =================================================================
+   HERO — two columns so the right side isn't dead space
+   ================================================================= */
+.hero{ min-height:100vh; display:flex; align-items:center; padding-top:96px; padding-bottom:60px; }
+.hero-grid{ display:grid; grid-template-columns:1.15fr .85fr; gap:56px; align-items:center; width:100%; }
+.hero .eyebrow{ margin-bottom:22px; opacity:0; animation:rise .8s .1s forwards; }
+.hero h1{
+  font-family:var(--font-display); font-weight:700;
+  font-size:clamp(2.5rem, 5.2vw, 4.4rem);
+  line-height:1.03; letter-spacing:-0.025em; margin-bottom:20px;
+}
+.hero h1 .accent{
+  background:linear-gradient(120deg, var(--sky-light), var(--sky-glow));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero .lede{ font-size:1.06rem; color:var(--muted); max-width:540px; margin-bottom:30px; }
+.hero h1, .hero .lede, .hero-actions, .hero-meta, .code-card{ opacity:0; animation:rise .8s forwards; }
+.hero h1{ animation-delay:.2s; } .hero .lede{ animation-delay:.32s; }
+.hero-actions{ animation-delay:.44s; } .hero-meta{ animation-delay:.56s; } .code-card{ animation-delay:.5s; }
+
+.hero-actions{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:34px; }
+.btn{
+  font-family:var(--font-mono); font-size:.88rem; letter-spacing:.04em;
+  padding:13px 24px; border-radius:10px; cursor:pointer; transition:all .22s ease;
+  display:inline-flex; align-items:center; gap:10px; border:1px solid transparent;
+}
+.btn-primary{
+  background:linear-gradient(120deg, var(--sky), var(--sky-glow)); color:#03121f; font-weight:600;
+  box-shadow:0 10px 30px -8px rgba(0,180,255,.55);
+}
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 16px 40px -8px rgba(0,180,255,.7); }
+.btn-ghost{ border-color:var(--card-brd); color:var(--text); background:var(--card); }
+.btn-ghost:hover{ border-color:var(--sky); color:var(--sky); }
+
+.hero-meta{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.hero-meta .stat .num{ font-family:var(--font-display); font-weight:700; font-size:2rem; color:var(--sky-light); line-height:1; }
+.hero-meta .stat .lbl{ font-size:.78rem; color:var(--muted); font-family:var(--font-mono); letter-spacing:.04em; margin-top:4px; }
+.hero-meta .vr{ width:1px; height:38px; background:var(--line); }
+.avail{ display:inline-flex; align-items:center; gap:9px; font-family:var(--font-mono);
+  font-size:.78rem; color:var(--sky-light); border:1px solid var(--line);
+  background:rgba(86,198,255,.06); padding:8px 14px; border-radius:20px; }
+.avail .live{ width:8px; height:8px; border-radius:50%; background:#4ade80; box-shadow:0 0 10px #4ade80; animation:blink 2s infinite; }
+
+/* code card — real substance in the hero's right column */
+.code-card{
+  background:rgba(8,28,50,.72); border:1px solid var(--card-brd); border-radius:16px;
+  backdrop-filter:blur(12px); overflow:hidden; box-shadow:0 30px 60px -20px rgba(0,0,0,.55);
+  transform:perspective(1000px) rotateY(-7deg) rotateX(3deg); transition:transform .5s ease;
+}
+.code-card:hover{ transform:perspective(1000px) rotateY(-2deg) rotateX(0deg) translateY(-4px); }
+.code-top{ display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line); background:rgba(86,198,255,.04); }
+.code-top .d{ width:10px; height:10px; border-radius:50%; background:var(--line); }
+.code-top .fname{ font-family:var(--font-mono); font-size:.74rem; color:var(--muted); margin-left:8px; }
+.code-body{ padding:18px 18px 20px; font-family:var(--font-mono); font-size:.78rem; line-height:1.85; overflow-x:auto; }
+.code-body .ln{ color:rgba(143,179,206,.35); user-select:none; display:inline-block; width:22px; }
+.kw{ color:#6ad0ff; } .st{ color:#9BDCFF; } .cm{ color:rgba(143,179,206,.55); font-style:italic; } .fn{ color:#EAF5FF; }
+
+/* =================================================================
+   TECH TICKER — fills the gap between hero and about
+   ================================================================= */
+.ticker{ border-block:1px solid var(--line); background:rgba(8,28,50,.4); backdrop-filter:blur(8px); overflow:hidden; padding:16px 0; }
+.ticker-track{ display:flex; gap:44px; width:max-content; animation:slide 38s linear infinite; }
+.ticker span{ font-family:var(--font-mono); font-size:.84rem; color:var(--muted); letter-spacing:.06em; white-space:nowrap; }
+.ticker span b{ color:var(--sky); font-weight:400; }
+.ticker:hover .ticker-track{ animation-play-state:paused; }
+
+/* =================================================================
+   SECTIONS
+   ================================================================= */
+section{ padding:clamp(60px, 7vh, 92px) 0; }
+.sec-head{ margin-bottom:44px; max-width:640px; }
+
+/* section header row: heading left, meta right, hairline closing the gap.
+   Turns the dead space beside a heading into deliberate structure. */
+.sec-top{ display:flex; justify-content:space-between; align-items:flex-end; gap:32px;
+  border-bottom:1px solid var(--line); padding-bottom:24px; margin-bottom:44px; }
+.sec-top .sec-head{ margin-bottom:0; }
+.sec-meta{ font-family:var(--font-mono); font-size:.75rem; color:var(--muted);
+  letter-spacing:.1em; white-space:nowrap; padding-bottom:5px; }
+.sec-meta b{ color:var(--sky); font-weight:400; }
+
+/* certifications band */
+.certs{ margin-top:20px; }
+.certs-head{ display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.certs-head .lbl{ font-family:var(--font-mono); font-size:.75rem; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--sky); white-space:nowrap; }
+.certs-head .rule{ height:1px; background:var(--line); flex:1; }
+.certs-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+.cert{ display:flex; gap:18px; align-items:center; background:var(--card);
+  border:1px solid var(--card-brd); border-radius:16px; padding:22px 24px;
+  backdrop-filter:blur(10px); transition:transform .3s ease, border-color .3s ease; }
+.cert:hover{ transform:translateY(-4px); border-color:var(--sky); }
+.cert .seal{ width:52px; height:52px; border-radius:12px; flex-shrink:0; display:grid; place-items:center;
+  background:linear-gradient(135deg, rgba(0,180,255,.22), rgba(86,198,255,.06));
+  border:1px solid var(--line); color:var(--sky); }
+.cert .seal svg{ width:24px; height:24px; }
+.cert h4{ font-family:var(--font-display); font-size:1rem; font-weight:700; line-height:1.35; margin-bottom:5px; }
+.cert .issuer{ font-family:var(--font-mono); font-size:.72rem; color:var(--muted); letter-spacing:.06em; }
+
+/* mini stat row — turns thin facts into something with presence */
+.minstats{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:26px; }
+.minstat{ background:var(--card); border:1px solid var(--card-brd); border-radius:12px; padding:16px 14px; }
+.minstat .n{ font-family:var(--font-display); font-weight:700; font-size:1.55rem; color:var(--sky-light); line-height:1; }
+.minstat .l{ font-family:var(--font-mono); font-size:.68rem; color:var(--muted); letter-spacing:.06em; margin-top:6px; }
+
+/* experience summary card, fills the sticky left column */
+.exp-summary{ background:var(--card); border:1px solid var(--card-brd); border-radius:16px;
+  padding:22px; backdrop-filter:blur(10px); margin-top:28px; }
+.exp-summary .row{ display:flex; justify-content:space-between; gap:12px; padding:10px 0;
+  border-bottom:1px solid var(--line); font-size:.9rem; }
+.exp-summary .row:last-child{ border-bottom:0; padding-bottom:0; }
+.exp-summary .row span:first-child{ color:var(--muted); }
+.exp-summary .row span:last-child{ font-family:var(--font-mono); color:var(--sky-light); }
+.tl-card .dur{ font-family:var(--font-mono); font-size:.72rem; color:var(--muted); margin-top:6px; }
+
+/* closing CTA band */
+.cta-band{ background:linear-gradient(135deg, rgba(0,180,255,0.12), rgba(86,198,255,0.03));
+  border:1px solid var(--card-brd); border-radius:22px; padding:clamp(30px,4vw,50px);
+  text-align:center; }
+.cta-band h2{ font-family:var(--font-display); font-weight:700; letter-spacing:-.025em;
+  font-size:clamp(1.6rem,3vw,2.3rem); margin:14px 0 12px; }
+.cta-band p{ color:var(--muted); max-width:520px; margin:0 auto 26px; }
+.cta-actions{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+.sec-head h2{ font-family:var(--font-display); font-weight:700;
+  font-size:clamp(1.9rem, 3.6vw, 2.7rem); letter-spacing:-.025em; margin:16px 0 12px; }
+.sec-head p{ color:var(--muted); font-size:1.02rem; }
+.reveal{ opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s ease; }
+.reveal.in{ opacity:1; transform:none; }
+
+/* ---------------- ABOUT ---------------- */
+.about-grid{ display:grid; grid-template-columns:1.35fr .95fr; gap:48px; align-items:start; }
+.about-body p{ color:var(--muted); font-size:1.02rem; margin-bottom:16px; }
+.about-body strong{ color:var(--text); font-weight:600; }
+.focus{ display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; }
+.focus .f{ font-family:var(--font-mono); font-size:.76rem; color:var(--sky-light);
+  border:1px solid var(--line); background:rgba(86,198,255,.06); padding:7px 13px; border-radius:8px; }
+.about-card{ background:var(--card); border:1px solid var(--card-brd); border-radius:16px;
+  padding:28px; backdrop-filter:blur(10px); }
+.about-card h3{ font-family:var(--font-mono); font-size:.78rem; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--sky); margin-bottom:16px; }
+.fact{ display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid var(--line); font-size:.93rem; }
+.fact:last-child{ border-bottom:0; padding-bottom:0; }
+.fact span:first-child{ color:var(--muted); }
+.fact span:last-child{ font-family:var(--font-mono); color:var(--text); text-align:right; }
+
+/* ---------------- SKILLS ---------------- */
+.skills-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+.skill-card{ background:var(--card); border:1px solid var(--card-brd); border-radius:16px;
+  padding:26px; backdrop-filter:blur(10px); transition:transform .3s ease, border-color .3s ease; }
+.skill-card:hover{ transform:translateY(-4px); border-color:var(--sky); }
+.skill-card h3{ font-family:var(--font-display); font-size:1.15rem; margin-bottom:6px; }
+.skill-card .sub{ font-size:.85rem; color:var(--muted); margin-bottom:16px; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{ font-family:var(--font-mono); font-size:.75rem; color:var(--sky-light);
+  background:rgba(86,198,255,0.08); border:1px solid var(--line); padding:6px 11px; border-radius:7px; }
+.chip.mod{ color:var(--muted); background:transparent; }
+
+/* ---------------- EXPERIENCE ---------------- */
+.exp-grid{ display:grid; grid-template-columns:.8fr 1.4fr; gap:48px; align-items:start; }
+.exp-grid .sec-head{ margin-bottom:0; position:sticky; top:110px; }
+.timeline{ position:relative; margin-left:8px; }
+.timeline::before{ content:""; position:absolute; left:0; top:8px; bottom:8px; width:2px;
+  background:linear-gradient(var(--sky), rgba(86,198,255,0)); }
+.tl-item{ position:relative; padding-left:34px; padding-bottom:20px; }
+.tl-item:last-child{ padding-bottom:0; }
+.tl-item::before{ content:""; position:absolute; left:-7px; top:22px; width:16px; height:16px;
+  border-radius:50%; background:var(--bg-deep); border:2px solid var(--sky); box-shadow:0 0 14px var(--sky-glow); }
+.tl-card{ background:var(--card); border:1px solid var(--card-brd); border-radius:14px;
+  padding:22px 24px; backdrop-filter:blur(10px); transition:border-color .3s ease, transform .3s ease;
+  display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
+.tl-card:hover{ border-color:var(--sky); transform:translateX(4px); }
+.tl-card h3{ font-family:var(--font-display); font-size:1.15rem; margin-bottom:3px; }
+.tl-card .co{ color:var(--sky-light); font-size:.92rem; }
+.tl-card .period{ font-family:var(--font-mono); font-size:.76rem; color:var(--muted);
+  border:1px solid var(--line); padding:6px 12px; border-radius:20px; white-space:nowrap; }
+.tl-card.now .period{ color:var(--sky); border-color:var(--sky); }
+
+/* ---------------- WRITING ---------------- */
+.proj-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.proj-card{ background:var(--card); border:1px solid var(--card-brd); border-radius:16px;
+  padding:26px; backdrop-filter:blur(10px); transition:transform .3s ease, border-color .3s ease;
+  display:flex; flex-direction:column; }
+.proj-card:hover{ transform:translateY(-5px); border-color:var(--sky); }
+.proj-card .tag{ font-family:var(--font-mono); font-size:.72rem; color:var(--sky); letter-spacing:.08em; }
+.proj-card h3{ font-family:var(--font-display); font-size:1.2rem; margin:10px 0 10px; line-height:1.25; }
+.proj-card p{ color:var(--muted); font-size:.93rem; flex:1; }
+.proj-card .go{ margin-top:18px; font-family:var(--font-mono); font-size:.76rem; color:var(--sky);
+  display:flex; align-items:center; gap:7px; transition:gap .25s ease; }
+.proj-card:hover .go{ gap:13px; }
+
+/* ---------------- TEACHING ---------------- */
+.services-wrap{
+  background:linear-gradient(135deg, rgba(0,180,255,0.10), rgba(86,198,255,0.03));
+  border:1px solid var(--card-brd); border-radius:22px; padding:clamp(28px,4vw,48px);
+  position:relative; overflow:hidden;
+}
+.services-wrap .badge{ position:absolute; top:22px; right:22px; font-family:var(--font-mono);
+  font-size:.7rem; letter-spacing:.1em; color:var(--sky); border:1px solid var(--sky);
+  border-radius:20px; padding:5px 14px; }
+.services-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin:30px 0 26px; }
+.svc{ background:var(--card); border:1px solid var(--card-brd); border-radius:14px; padding:24px;
+  transition:transform .3s ease, border-color .3s ease; }
+.svc:hover{ transform:translateY(-4px); border-color:var(--sky); }
+.svc h3{ font-family:var(--font-display); font-size:1.12rem; margin-bottom:8px; }
+.svc p{ color:var(--muted); font-size:.92rem; margin-bottom:14px; }
+.svc ul{ list-style:none; }
+.svc li{ font-family:var(--font-mono); font-size:.74rem; color:var(--sky-light);
+  padding-left:16px; position:relative; margin-bottom:5px; }
+.svc li::before{ content:"+"; position:absolute; left:0; color:var(--sky); }
+
+/* ---------------- CONTACT ---------------- */
+.contact-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+.contact-left h2{ font-family:var(--font-display); font-size:clamp(2rem,4vw,3rem);
+  letter-spacing:-.025em; margin:16px 0 18px; }
+.contact-left p{ color:var(--muted); font-size:1.02rem; max-width:420px; margin-bottom:24px; }
+.help{ list-style:none; max-width:440px; }
+.help li{ color:var(--muted); font-size:.93rem; padding:11px 0 11px 24px; position:relative;
+  border-top:1px solid var(--line); }
+.help li::before{ content:"→"; position:absolute; left:0; color:var(--sky); }
+.contact-methods{ display:flex; flex-direction:column; gap:12px; }
+.cm{ display:flex; align-items:center; gap:16px; background:var(--card);
+  border:1px solid var(--card-brd); border-radius:14px; padding:17px 20px;
+  transition:border-color .25s ease, transform .25s ease; }
+.cm:hover{ border-color:var(--sky); transform:translateX(4px); }
+.cm .ico{ width:42px; height:42px; border-radius:10px; display:grid; place-items:center;
+  background:rgba(86,198,255,0.10); border:1px solid var(--line); color:var(--sky); flex-shrink:0; }
+.cm .ico svg{ width:20px; height:20px; }
+.cm .meta small{ font-family:var(--font-mono); font-size:.7rem; color:var(--muted); letter-spacing:.08em; display:block; }
+.cm .meta span{ font-size:.95rem; color:var(--text); }
+
+footer{ border-top:1px solid var(--line); padding:36px 0; }
+.foot{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+.foot p{ color:var(--muted); font-size:.85rem; font-family:var(--font-mono); }
+.foot .up{ font-family:var(--font-mono); font-size:.8rem; color:var(--sky); }
+
+@keyframes rise{ to{ opacity:1; transform:none; } }
+@keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+@keyframes slide{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+/* =================================================================
+   RESPONSIVE
+   ================================================================= */
+@media (max-width: 1000px){
+  .hero-grid{ grid-template-columns:1fr; gap:44px; }
+  .code-card{ transform:none; }
+  .exp-grid, .about-grid, .contact-wrap{ grid-template-columns:1fr; gap:34px; }
+  .exp-grid .sec-head{ position:static; margin-bottom:8px; }
+  .services-grid, .proj-grid, .certs-grid{ grid-template-columns:1fr; }
+  .skills-grid{ grid-template-columns:1fr; }
+}
+@media (max-width: 900px){
+  .sec-top{ flex-direction:column; align-items:flex-start; gap:14px; }
+  .nav-links{
+    position:fixed; inset:72px 0 auto 0; flex-direction:column; gap:0;
+    background:rgba(6,24,43,0.97); backdrop-filter:blur(16px);
+    padding:10px 24px 24px; border-bottom:1px solid var(--line);
+    transform:translateY(-120%); transition:transform .3s ease;
+  }
+  .nav-links.open{ transform:translateY(0); }
+  .nav-links a{ padding:16px 0; width:100%; border-bottom:1px solid var(--line); }
+  .nav-cta{ margin-top:12px; text-align:center; }
+  .menu-btn{ display:block; }
+  .tl-card{ flex-direction:column; align-items:flex-start; gap:12px; }
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; scroll-behavior:auto; }
+  .reveal{ opacity:1; transform:none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="stage-overlay"></div>
+
+<header id="site-header">
+  <div class="wrap nav">
+    <a href="#top" class="brand"><span class="dot"></span> Arun Kumar Reddy</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#experience">Experience</a>
+      <a href="#writing">Writing</a>
+      <a href="#services">Teaching</a>
+      <a href="https://wa.me/918297010082?text=Hello%20Arun%2C%20I%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect.%20Could%20we%20talk%20for%20a%20few%20minutes%20at%20your%20convenience%3F" target="_blank" rel="noopener" class="nav-cta">Get in touch</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">SAP ABAP Developer</span>
+        <h1>I build the <span class="accent">logic</span> that keeps enterprises running.</h1>
+        <p class="lede">
+          I'm <strong style="color:var(--text)">Gaddam Arun Kumar Reddy</strong> — five years turning complex
+          business requirements into clean, fast, maintainable SAP code. Classic ABAP through RAP,
+          ABAP on HANA, and SAP Public Cloud.
+        </p>
+        <div class="hero-actions">
+          <a href="#writing" class="btn btn-primary">See my work →</a>
+          <a href="https://wa.me/918297010082?text=Hello%20Arun%2C%20I%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect.%20Could%20we%20talk%20for%20a%20few%20minutes%20at%20your%20convenience%3F" target="_blank" rel="noopener" class="btn btn-ghost">Contact me</a>
+        </div>
+        <div class="hero-meta">
+          <div class="stat"><div class="num">5+</div><div class="lbl">years in SAP</div></div>
+          <span class="vr"></span>
+          <span class="avail"><span class="live"></span> SAP Community author</span>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <div class="code-top">
+          <span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="fname">zcl_portfolio.clas.abap</span>
+        </div>
+        <div class="code-body">
+<span class="ln">1</span><span class="kw">CLASS</span> <span class="fn">zcl_developer</span> <span class="kw">DEFINITION</span>.<br>
+<span class="ln">2</span>&nbsp;&nbsp;<span class="kw">PUBLIC SECTION</span>.<br>
+<span class="ln">3</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">CONSTANTS</span>: name  <span class="kw">TYPE</span> string <span class="kw">VALUE</span> <span class="st">'Arun Kumar Reddy'</span>,<br>
+<span class="ln">4</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;years <span class="kw">TYPE</span> i&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">VALUE</span> <span class="st">5</span>.<br>
+<span class="ln">5</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">METHODS</span> deliver <span class="kw">RETURNING VALUE</span>(rv_ok) <span class="kw">TYPE</span> abap_bool.<br>
+<span class="ln">6</span><span class="kw">ENDCLASS</span>.<br>
+<span class="ln">7</span><br>
+<span class="ln">8</span><span class="kw">CLASS</span> <span class="fn">zcl_developer</span> <span class="kw">IMPLEMENTATION</span>.<br>
+<span class="ln">9</span>&nbsp;&nbsp;<span class="kw">METHOD</span> deliver.<br>
+<span class="ln">10</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">" clean core, tested, on time</span><br>
+<span class="ln">11</span>&nbsp;&nbsp;&nbsp;&nbsp;rv_ok = abap_true.<br>
+<span class="ln">12</span>&nbsp;&nbsp;<span class="kw">ENDMETHOD</span>.<br>
+<span class="ln">13</span><span class="kw">ENDCLASS</span>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TICKER ================= -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-top reveal">
+        <div class="sec-head">
+          <span class="eyebrow">About</span>
+        <h2>Enterprise problems, elegant solutions.</h2>
+      </div>
+        <span class="sec-meta">5+ YEARS <b>·</b> INDIA</span>
+      </div>
+      <div class="about-grid">
+        <div class="about-body reveal">
+          <p>
+            I've spent the last <strong>five years</strong> living inside SAP systems — writing, debugging,
+            and optimising ABAP across real production landscapes. My focus is code that is fast,
+            maintainable, and easy for the next developer to understand.
+          </p>
+          <p>
+            I work comfortably across <strong>classic ABAP</strong> (reports, module pool, BDC, enhancements)
+            and the <strong>modern stack</strong> — CDS views, AMDP, OData, and the RESTful ABAP Programming
+            Model on SAP HANA. For the last <strong>1.5 years</strong> I've worked in the
+            <strong>public cloud</strong>, extending into <strong>SAP BTP</strong> and <strong>SAP Public Cloud</strong>.
+          </p>
+          <p>
+            Alongside delivery I write on the <strong>SAP Community</strong> and teach newcomers — because good SAP
+            work is as much about the people reading the code as the machine running it.
+          </p>
+          <div class="focus">
+            <span class="f">Clean core</span><span class="f">Performance tuning</span>
+            <span class="f">Code quality</span><span class="f">Mentoring</span>
+          </div>
+          <div class="minstats">
+            <div class="minstat"><div class="n">5+</div><div class="l">YEARS</div></div>
+            <div class="minstat"><div class="n">2</div><div class="l">COMPANIES</div></div>
+            <div class="minstat"><div class="n">3</div><div class="l">BLOGS PUBLISHED</div></div>
+            <div class="minstat"><div class="n">2</div><div class="l">SAP CERTIFICATIONS</div></div>
+          </div>
+        </div>
+        <div class="about-card reveal">
+          <h3>Quick facts</h3>
+          <div class="fact"><span>Role</span><span>SAP ABAP Developer</span></div>
+          <div class="fact"><span>Experience</span><span>5+ years</span></div>
+          <div class="fact"><span>Core</span><span>ABAP / OOABAP</span></div>
+          <div class="fact"><span>Modern</span><span>CDS · RAP · HANA</span></div>
+          <div class="fact"><span>Cloud</span><span>SAP BTP</span></div>
+          <div class="fact"><span>Location</span><span>India</span></div>
+          <div class="fact"><span>Writing</span><span>SAP Community</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section id="skills">
+    <div class="wrap">
+      <div class="sec-top reveal">
+        <div class="sec-head">
+          <span class="eyebrow">Skills</span>
+        <h2>The toolkit.</h2>
+        <p>Five years hands-on, from the data dictionary up to the cloud.</p>
+      </div>
+        <span class="sec-meta">4 AREAS <b>·</b> 2 CERTIFICATIONS</span>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card reveal">
+          <h3>ABAP Core</h3>
+          <p class="sub">The foundation — where most delivery still happens.</p>
+          <div class="chips">
+            <span class="chip">Reports (ALV)</span><span class="chip">Module Pool</span>
+            <span class="chip">BAPI / BDC</span><span class="chip">Enhancements (BADI)</span>
+            <span class="chip">OOABAP</span><span class="chip">Smart Forms</span>
+            <span class="chip">Adobe Forms</span><span class="chip">SAPscript</span>
+            <span class="chip">Data Dictionary</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <h3>Modern ABAP / HANA</h3>
+          <p class="sub">Pushing logic down to the database, the right way.</p>
+          <div class="chips">
+            <span class="chip">CDS Views</span><span class="chip">AMDP</span>
+            <span class="chip">OData / Gateway</span><span class="chip">RAP</span>
+            <span class="chip">ABAP on HANA</span><span class="chip">Performance Tuning</span>
+            <span class="chip">ADT (Eclipse)</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <h3>SAP BTP / Cloud</h3>
+          <p class="sub">Where SAP development is heading — and where I've been for 1.5 years.</p>
+          <div class="chips">
+            <span class="chip">BTP Cockpit</span><span class="chip">CAP</span>
+            <span class="chip">Fiori / UI5</span><span class="chip">SAP Public Cloud</span>
+            <span class="chip">Cloud Foundry</span><span class="chip">Destinations</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <h3>Tools &amp; Modules</h3>
+          <p class="sub">Daily drivers, and the business areas I've delivered in.</p>
+          <div class="chips">
+            <span class="chip">SAP GUI</span><span class="chip">ADT (Eclipse)</span>
+            <span class="chip">Debugging</span><span class="chip">RFC</span>
+            <span class="chip">Git (abapGit)</span>
+          </div>
+          <div class="chips" style="margin-top:10px;">
+            <span class="chip mod">TM</span><span class="chip mod">MM</span>
+            <span class="chip mod">SD</span><span class="chip mod">FI</span>
+            <span class="chip mod">PP</span><span class="chip mod">QM</span><span class="chip mod">PS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="certs reveal">
+        <div class="certs-head">
+          <span class="lbl">Certifications</span>
+          <span class="rule"></span>
+        </div>
+        <div class="certs-grid">
+          <div class="cert">
+            <span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="m8.5 14.5-1.5 7 5-3 5 3-1.5-7"/><path d="m9.5 9 1.8 1.8L14.8 7"/></svg></span>
+            <div>
+              <h4>SAP Certified — Backend Developer:<br>SAP Cloud Application Programming Model</h4>
+              <div class="issuer">SAP</div>
+            </div>
+          </div>
+          <div class="cert">
+            <span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="m8.5 14.5-1.5 7 5-3 5 3-1.5-7"/><path d="m9.5 9 1.8 1.8L14.8 7"/></svg></span>
+            <div>
+              <h4>SAP Certified —<br>SAP Generative AI Developer</h4>
+              <div class="issuer">SAP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EXPERIENCE ================= -->
+  <section id="experience">
+    <div class="wrap exp-grid">
+      <div class="reveal">
+        <div class="sec-head" style="margin-bottom:0;">
+          <span class="eyebrow">Experience</span>
+          <h2>Where I've delivered.</h2>
+          <p>Five years across two companies, growing from trainee to consultant.</p>
+        </div>
+        <div class="exp-summary">
+          <div class="row"><span>Started</span><span>Aug 2021</span></div>
+          <div class="row"><span>Companies</span><span>2</span></div>
+          <div class="row"><span>Path</span><span>Trainee → Consultant</span></div>
+          <div class="row"><span>Current</span><span>The Hackett Group</span></div>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="tl-card now">
+            <div>
+              <h3>Consultant — SAP ABAP Developer</h3>
+              <div class="co">The Hackett Group Inc.</div>
+              <div class="dur">1 yr 2 mos · Current role</div>
+            </div>
+            <span class="period">May 2025 — Present</span>
+          </div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-card">
+            <div>
+              <h3>Associate ABAP Developer</h3>
+              <div class="co">Yash Technologies</div>
+              <div class="dur">~3 yrs · Promoted from trainee</div>
+            </div>
+            <span class="period">2022 — Apr 2025</span>
+          </div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-card">
+            <div>
+              <h3>Trainee</h3>
+              <div class="co">Yash Technologies</div>
+              <div class="dur">~1 yr · Where it started</div>
+            </div>
+            <span class="period">Aug 2021 — 2022</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WRITING ================= -->
+  <section id="writing">
+    <div class="wrap">
+      <div class="sec-top reveal">
+        <div class="sec-head">
+          <span class="eyebrow">Writing</span>
+        <h2>Published on SAP Community.</h2>
+        <p>Blogs I've written to share what I've learned with the wider SAP world.</p>
+      </div>
+        <span class="sec-meta">3 POSTS <b>·</b> SAP COMMUNITY</span>
+      </div>
+      <div class="proj-grid">
+        <a class="proj-card reveal" href="https://community.sap.com/t5/application-development-and-automation-blog-posts/abap-cleaner-streamline-your-code-for-enhanced-quality-and-productivity/ba-p/13573823" target="_blank" rel="noopener">
+          <span class="tag">CODE QUALITY</span>
+          <h3>ABAP Cleaner</h3>
+          <p>Streamline your ABAP code for enhanced quality and productivity using the ABAP Cleaner tool.</p>
+          <span class="go">Read on SAP Community →</span>
+        </a>
+        <a class="proj-card reveal" href="https://community.sap.com/t5/technology-blog-posts-by-members/the-future-of-business-exploring-sap-s-business-technology-platform/ba-p/14018091" target="_blank" rel="noopener">
+          <span class="tag">SAP BTP</span>
+          <h3>The Future of Business</h3>
+          <p>Exploring SAP's Business Technology Platform and why it matters for the future of enterprise software.</p>
+          <span class="go">Read on SAP Community →</span>
+        </a>
+        <a class="proj-card reveal" href="https://community.sap.com/t5/technology-blog-posts-by-members/building-blocks-of-innovation-creating-cap-applications-on-sap-btp/ba-p/14018117" target="_blank" rel="noopener">
+          <span class="tag">SAP CAP</span>
+          <h3>Building Blocks of Innovation</h3>
+          <p>Creating CAP applications on SAP BTP — a walkthrough of the building blocks of modern SAP development.</p>
+          <span class="go">Read on SAP Community →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TEACHING ================= -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-top reveal">
+        <div class="sec-head">
+          <span class="eyebrow">Teaching</span>
+        <h2>Learn SAP with me.</h2>
+        <p>Three technical tracks, taught the way I wish they'd been taught to me.</p>
+      </div>
+        <span class="sec-meta">3 TRACKS <b>·</b> BEGINNER FRIENDLY</span>
+      </div>
+      <div class="services-wrap reveal">
+        <span class="badge">COMING SOON</span>
+        <span class="eyebrow">For beginners &amp; upskillers</span>
+        <div class="services-grid">
+          <div class="svc">
+            <h3>SAP ABAP</h3>
+            <p>Hands-on from zero to production-ready developer.</p>
+            <ul><li>Data Dictionary</li><li>Reports &amp; ALV</li><li>Internal tables</li><li>OOABAP</li><li>Debugging</li></ul>
+          </div>
+          <div class="svc">
+            <h3>SAP RAP</h3>
+            <p>The RESTful ABAP Programming Model, end to end.</p>
+            <ul><li>CDS views</li><li>Behavior definitions</li><li>OData services</li><li>Fiori-ready apps</li></ul>
+          </div>
+          <div class="svc">
+            <h3>SAP Public Cloud</h3>
+            <p>Modern SAP development in the public cloud.</p>
+            <ul><li>Released APIs</li><li>Extensibility</li><li>ADT tooling</li><li>Clean core</li></ul>
+          </div>
+        </div>
+        <a href="https://wa.me/918297010082?text=Hello%20Arun%2C%20I%20came%20across%20your%20portfolio%20and%20would%20like%20to%20learn%20SAP%20from%20you.%20Could%20we%20talk%20for%20a%20few%20minutes%20at%20your%20convenience%3F" target="_blank" rel="noopener" class="btn btn-primary">Ask about training →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact">
+    <div class="wrap contact-wrap">
+      <div class="contact-left reveal">
+        <span class="eyebrow">Contact</span>
+        <h2>Let's build something.</h2>
+        <p>Open to SAP ABAP roles, freelance projects, and training enquiries.</p>
+        <ul class="help">
+          <li>ABAP development — reports, enhancements, interfaces</li>
+          <li>Modern SAP — CDS, RAP, ABAP on HANA</li>
+          <li>SAP BTP &amp; Public Cloud</li>
+          <li>Training for beginners &amp; upskillers</li>
+        </ul>
+      </div>
+      <div class="contact-methods reveal">
+        <a class="cm" href="mailto:arun06348@gmail.com">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+          <span class="meta"><small>EMAIL</small><span>arun06348@gmail.com</span></span>
+        </a>
+        <a class="cm" href="https://www.linkedin.com/in/arun06348" target="_blank" rel="noopener">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 0 5 8.5a2.5 2.5 0 0 0-.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21H20v-5.4c0-1.3 0-2.95-1.8-2.95s-2.07 1.4-2.07 2.85V21H12z"/></svg></span>
+          <span class="meta"><small>LINKEDIN</small><span>/in/arun06348</span></span>
+        </a>
+        <a class="cm" href="https://github.com/arun06348" target="_blank" rel="noopener">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></span>
+          <span class="meta"><small>GITHUB</small><span>/arun06348</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <!-- ================= CLOSING CTA ================= -->
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <span class="eyebrow">Next step</span>
+        <h2>Got a role, a project, or want to learn SAP?</h2>
+        <p>Whether you're hiring an ABAP developer, need a hand on a build, or want to start learning — I'd like to hear about it.</p>
+        <div class="cta-actions">
+          <a href="https://wa.me/918297010082?text=Hello%20Arun%2C%20I%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect.%20Could%20we%20talk%20for%20a%20few%20minutes%20at%20your%20convenience%3F" target="_blank" rel="noopener" class="btn btn-primary">Message me on WhatsApp →</a>
+          <a href="mailto:arun06348@gmail.com" class="btn btn-ghost">Send an email</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>© <span id="year"></span> Gaddam Arun Kumar Reddy · SAP ABAP Developer</p>
+    <a href="#top" class="up">back to top ↑</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- UI ---------- */
+const header = document.getElementById('site-header');
+window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 30));
+
+const menuBtn = document.getElementById('menuBtn');
+const navLinks = document.getElementById('navLinks');
+menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- ticker (duplicated so the loop is seamless) ---------- */
+const TICK = ['ABAP','OOABAP','CDS Views','AMDP','RAP','OData','ABAP on HANA','SAP BTP',
+  'SAP Public Cloud','CAP','Fiori / UI5','ALV Reports','BADI','Smart Forms','abapGit','Clean Core'];
+const track = document.getElementById('tickerTrack');
+track.innerHTML = [...TICK, ...TICK].map(t => `<span><b>◆</b> ${t}</span>`).join('');
+
+/* =================================================================
+   3D BACKGROUND — an infinite data lattice.
+   No sphere, no outline: nodes fill the frame edge to edge.
+   Short links glow bright, long links fade out.
+   ================================================================= */
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+(function init3D(){
+  if (typeof THREE === 'undefined') return; // if CDN fails, page still works
+
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 160);
+  camera.position.z = 16;
+
+  /* ---- quiet starfield far behind ---- */
+  const STAR_COUNT = 1400;
+  const starPos = new Float32Array(STAR_COUNT*3);
+  for (let i=0;i<STAR_COUNT;i++){
+    starPos[i*3]   = (Math.random()-0.5)*150;
+    starPos[i*3+1] = (Math.random()-0.5)*95;
+    starPos[i*3+2] = -25 - Math.random()*70;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos,3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+    color:0x7FB6DA, size:0.13, transparent:true, opacity:0.55,
+    blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true
+  }));
+  scene.add(stars);
+
+  /* ---- THE LATTICE ----
+     Every node knows TWO homes:
+       ball[]    — a point on a sphere (where it sits at the top of the page)
+       scatter[] — a random point in open space (where it flies to as you scroll)
+     Scrolling blends between them, so the ball bursts apart and the strings stretch and snap. */
+  const world = new THREE.Group();
+  scene.add(world);
+
+  const NODE_COUNT = 190;
+  const BALL_R = 6.6;
+  const SX = 44, SY = 26, SZ = 26;
+  const nodes = [];
+  for (let i=0;i<NODE_COUNT;i++){
+    // Fibonacci sphere = evenly spaced points, no clumping at the poles
+    const k = i + 0.5;
+    const phi = Math.acos(1 - 2*k/NODE_COUNT);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * k;
+    const jitter = 0.9 + Math.random()*0.2;
+    nodes.push({
+      x:0, y:0, z:0,
+      bx: Math.cos(theta)*Math.sin(phi)*BALL_R*jitter,
+      by: Math.sin(theta)*Math.sin(phi)*BALL_R*jitter,
+      bz: Math.cos(phi)*BALL_R*jitter,
+      sx: (Math.random()-0.5)*SX,
+      sy: (Math.random()-0.5)*SY,
+      sz: (Math.random()-0.5)*SZ,
+      speed: Math.random()*0.6+0.2,
+      ph: Math.random()*6.28,
+      lag: 0.75 + Math.random()*0.5      // each node breaks away at its own moment
+    });
+  }
+
+  const nodeGeo = new THREE.BufferGeometry();
+  nodeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NODE_COUNT*3),3));
+  const points = new THREE.Points(nodeGeo, new THREE.PointsMaterial({
+    color:0x9BDCFF, size:0.17, transparent:true, opacity:0.9,
+    blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true
+  }));
+  world.add(points);
+
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NODE_COUNT*NODE_COUNT*3),3));
+  const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({
+    color:0x56C6FF, transparent:true, opacity:0.26, blending:THREE.AdditiveBlending
+  }));
+  world.add(lines);
+
+  const MAX_DIST = 3.4, MAX_SQ = MAX_DIST*MAX_DIST;
+  function rebuildLines(){
+    const p = lineGeo.attributes.position.array;
+    let i3 = 0;
+    for (let i=0;i<NODE_COUNT;i++){
+      const a = nodes[i];
+      for (let j=i+1;j<NODE_COUNT;j++){
+        const b = nodes[j];
+        const dx=a.x-b.x, dy=a.y-b.y, dz=a.z-b.z;
+        if (dx*dx+dy*dy+dz*dz < MAX_SQ){
+          p[i3++]=a.x; p[i3++]=a.y; p[i3++]=a.z;
+          p[i3++]=b.x; p[i3++]=b.y; p[i3++]=b.z;
+        }
+      }
+    }
+    lineGeo.setDrawRange(0, i3/3);
+    lineGeo.attributes.position.needsUpdate = true;
+  }
+
+  /* ---- input ---- */
+  let mx=0, my=0, tx=0, ty=0;
+  window.addEventListener('mousemove', e=>{
+    tx = e.clientX/window.innerWidth - 0.5;
+    ty = e.clientY/window.innerHeight - 0.5;
+  });
+
+  // burst progress: 0 at the very top, 1 at the very bottom of the page.
+  // Mapped to the FULL page height, so the ball opens slowly the whole way down.
+  let burstT = 0, burst = 0;
+  function onScroll(){
+    const max = document.body.scrollHeight - window.innerHeight;
+    burstT = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  const smooth = v => v*v*(3-2*v);           // ease in-out so it never snaps
+  const clamp01 = v => v<0?0:(v>1?1:v);
+
+  const clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    burst += (burstT - burst)*0.04;          // slow easing = the ball keeps drifting after you stop
+    const B = smooth(burst);
+
+    for (let i=0;i<NODE_COUNT;i++){
+      const n = nodes[i];
+      const f = smooth(clamp01(B * n.lag));   // this node's own blend, ball → scattered
+      const wob = prefersReduced ? 0 : (0.18 + f*0.5);  // tight in the ball, loose once free
+      n.x = n.bx + (n.sx - n.bx)*f + Math.sin(t*n.speed + n.ph)*wob;
+      n.y = n.by + (n.sy - n.by)*f + Math.cos(t*n.speed + n.ph*1.3)*wob;
+      n.z = n.bz + (n.sz - n.bz)*f + Math.sin(t*n.speed*0.7 + n.ph*0.7)*wob;
+    }
+
+    const pos = nodeGeo.attributes.position.array;
+    for (let i=0;i<NODE_COUNT;i++){
+      pos[i*3]=nodes[i].x; pos[i*3+1]=nodes[i].y; pos[i*3+2]=nodes[i].z;
+    }
+    nodeGeo.attributes.position.needsUpdate = true;
+    rebuildLines();
+
+    if (!prefersReduced){
+      world.rotation.y = t*0.05;              // the ball spins, then the loose web keeps turning
+      world.rotation.x = Math.sin(t*0.1)*0.1;
+    }
+
+    mx += (tx-mx)*0.05;
+    my += (ty-my)*0.05;
+    stars.position.x = -mx*2;
+    stars.position.y =  my*2;
+    camera.position.x = mx*3;
+    camera.position.y = -my*3;
+    camera.position.z = 16 + B*2.5;           // pull back a little as it opens up
+    camera.lookAt(scene.position);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
