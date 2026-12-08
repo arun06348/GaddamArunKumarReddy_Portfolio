@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    { "source": "/zpath", "destination": "/zpath/", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/zpath/", "destination": "https://arun06348.github.io/zpath/" },
+    { "source": "/zpath/:path*", "destination": "https://arun06348.github.io/zpath/:path*" }
+  ]
+}
